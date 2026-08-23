@@ -1196,7 +1196,7 @@ export default function App() {
           </div>
           <div>
             <h1 className="font-extrabold text-sm sm:text-base tracking-tight leading-tight" style={{ color: currentTheme.textPrimary }}>
-              Identity & Authorized Entry System
+              KARUNA : Ai Powered Rapid Response Portal
             </h1>
             <p className="text-[11px] sm:text-xs font-medium" style={{ color: currentTheme.textMuted }}>
               Rapid Access Control & GIS Crowd Radar Engine
@@ -1391,7 +1391,7 @@ export default function App() {
                 ) : (
                   <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                 )}
-                <span>Google Maps Emergencies ({activeEmergenciesCount})</span>
+                <span>Live Emergency Reports ({activeEmergenciesCount})</span>
               </button>
 
               <button
@@ -1802,7 +1802,7 @@ export default function App() {
                         activeEmergenciesCount > 0 ? 'text-red-600 dark:text-red-400' : 'text-emerald-700 dark:text-emerald-300'
                       }`}>
                         {activeEmergenciesCount > 0 
-                          ? 'Active Google Maps Emergency Dispatches'
+                          ? 'Active Emergency Dispatches'
                           : 'Emergency Command Center — All Active Issues Resolved'
                         }
                       </h3>
@@ -1986,8 +1986,8 @@ export default function App() {
               <div className="space-y-6">
                 <div className="flex overflow-x-auto gap-1.5 p-1.5 rounded-2xl bg-black/5 dark:bg-white/5 border scrollbar-none" style={{ borderColor: currentTheme.border }}>
                   {[
-                    { id: 'ai_inspector', name: 'Gemini AI Inspector', icon: Brain },
-                    { id: 'capacity_workbench', name: 'Evacuation Matcher', icon: Building },
+                    { id: 'ai_inspector', name: 'Habitation Inspector', icon: Brain },
+                    { id: 'capacity_workbench', name: 'Evacuation Optimizer', icon: Building },
                     { id: 'sos_dispatch', name: 'Tactical SOS Console', icon: Truck },
                     { id: 'gis_map', name: 'GIS Crowd Radar', icon: Compass },
                     { id: 'audit_export', name: 'Governance & Audit', icon: FileCheck }
@@ -2023,7 +2023,7 @@ export default function App() {
                         <div>
                           <h3 className="text-xs sm:text-sm font-black uppercase tracking-wider text-purple-700 dark:text-purple-300 flex items-center space-x-2">
                             <Brain className="w-4 h-4 text-purple-600" />
-                            <span>Gemini AI Structural & Disaster Risk Assessment Engine</span>
+                            <span>Structural & Disaster Risk Assessment Engine</span>
                           </h3>
                           <p className="text-[11px] sm:text-xs" style={{ color: currentTheme.textMuted }}>
                             Select any habitation, village, or target zone to compute Composite Vulnerability Score (CVS) and generate AI diagnostic decision.
@@ -2107,7 +2107,7 @@ export default function App() {
                         ) : (
                           <>
                             <Brain className="w-5 h-5" />
-                            <span>ANALYZE WITH GEMINI AI INSPECTOR</span>
+                            <span>ANALYZE WITH AI INSPECTOR</span>
                           </>
                         )}
                       </button>
@@ -2228,7 +2228,7 @@ export default function App() {
                         <div>
                           <h3 className="text-xs sm:text-sm font-black uppercase tracking-wider text-amber-600 dark:text-amber-400 flex items-center space-x-2">
                             <Building className="w-4 h-4" />
-                            <span>Dynamic Hazard Evacuation & Safe Zone Matcher Engine</span>
+                            <span>Dynamic Hazard Evacuation & Safe Zone Allocator Engine</span>
                           </h3>
                           <p className="text-[11px] sm:text-xs" style={{ color: currentTheme.textMuted }}>
                             Select vulnerable population sectors in high-hazard Red zones and shift them to designated Green Safe Fields.
@@ -2269,7 +2269,7 @@ export default function App() {
                         <div className="p-3.5 rounded-xl border bg-emerald-500/10 border-emerald-500/30 space-y-2">
                           <label className="flex items-center space-x-1.5 text-xs font-extrabold text-emerald-700 dark:text-emerald-300">
                             <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                            <span>Select Safe / Green Candidate Site (Destination)</span>
+                            <span>Select Safe / Green Zone (Destination)</span>
                           </label>
                           <select
                             value={selectedSiteId}
@@ -2898,7 +2898,7 @@ export default function App() {
               </span>
 
               <h2 className="text-xl sm:text-2xl font-black mb-1 leading-snug text-emerald-700 dark:text-emerald-300">
-                Message is successfully sent and help is near you
+                Emergency Alert Successfully Sent. Help is on the Way.
               </h2>
 
               <p className="text-xs font-medium leading-relaxed" style={{ color: currentTheme.textMuted }}>
