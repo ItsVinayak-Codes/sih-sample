@@ -50,6 +50,7 @@ export const INITIAL_EMERGENCY_ALERTS = [
     time: '09:42 AM',
     date: 'Today',
     photo: null,
+    author: 'Marcus Vance (Contractor)',
     location: {
       lat: 28.5355,
       lng: 77.3910,
@@ -69,7 +70,11 @@ export const INITIAL_EMERGENCY_ALERTS = [
     },
     status: 'ACTIVE_DISPATCH',
     assignedOfficer: 'Officer Alex Mercer',
-    resolvedAt: null
+    resolvedAt: null,
+    comments: [
+      { id: 1, user: 'Officer Alex Mercer', text: 'Unit dispatched with extinguisher gear. ETA 2 mins.', time: '09:45 AM' },
+      { id: 2, user: 'Marcus Vance', text: 'Flames starting to spread near the pallet stack.', time: '09:47 AM' }
+    ]
   },
   {
     id: 'EMG-771204',
@@ -81,6 +86,7 @@ export const INITIAL_EMERGENCY_ALERTS = [
     time: '08:15 AM',
     date: 'Today',
     photo: null,
+    author: 'Elena Rostova (Executive Staff)',
     location: {
       lat: 28.5380,
       lng: 77.3942,
@@ -104,7 +110,10 @@ export const INITIAL_EMERGENCY_ALERTS = [
       date: 'Today',
       time: '08:42 AM',
       timestamp: Date.now() - 3600000
-    }
+    },
+    comments: [
+      { id: 1, user: 'Dr. Sarah Connor', text: 'Patient stabilized and moved to medical wing.', time: '08:40 AM' }
+    ]
   },
   {
     id: 'EMG-662301',
@@ -116,6 +125,7 @@ export const INITIAL_EMERGENCY_ALERTS = [
     time: '07:30 AM',
     date: 'Yesterday',
     photo: null,
+    author: 'Demo Field Agent',
     location: {
       lat: 28.5320,
       lng: 77.3880,
@@ -138,7 +148,10 @@ export const INITIAL_EMERGENCY_ALERTS = [
       date: 'Yesterday',
       time: '08:05 AM',
       timestamp: Date.now() - 86400000
-    }
+    },
+    comments: [
+      { id: 1, user: 'Officer Alex Mercer', text: 'Perimeter sweep completed. False alarm caused by stray animal.', time: '08:02 AM' }
+    ]
   }
 ];
 

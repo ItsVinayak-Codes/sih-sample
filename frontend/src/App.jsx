@@ -1,13 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { 
-  Shield, 
-  AlertTriangle, 
-  Key, 
-  Sun, 
-  Moon, 
-  RefreshCw, 
-  PhoneCall, 
-  ShieldCheck, 
+import {
+  Shield,
+  AlertTriangle,
+  Key,
+  Sun,
+  Moon,
+  RefreshCw,
+  PhoneCall,
+  ShieldCheck,
   ArrowRight,
   User,
   UserPlus,
@@ -114,13 +114,61 @@ const CATEGORY_QUICK_PHRASES = {
   ]
 };
 
+function calculateDistance(lat1, lon1, lat2, lon2) {
+  const R = 6371; // Radius of the earth in km
+  const dLat = deg2rad(lat2 - lat1);
+  const dLon = deg2rad(lon2 - lon1);
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(deg2rad(lat1)) * Math.cos(deg2rad(lat2)) *
+    Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  const d = R * c; // Distance in km
+  return d >= 1 ? `${d.toFixed(1)} km away` : `${Math.round(d * 1000)} meters away`;
+}
+
+function deg2rad(deg) {
+  return deg * (Math.PI / 180);
+}
+
 export default function App() {
+  // Add inside App component state declarations:
+  const [communityCommentInput, setCommunityCommentInput] = useState('');
+  const [activeComplaintForChat, setActiveComplaintForChat] = useState(null);
+
+  const handlePostComment = (e, alertId) => {
+    e.preventDefault();
+    if (!communityCommentInput.trim()) return;
+
+    setEmergencyAlerts(prev =>
+      prev.map(item => {
+        if (item.id === alertId) {
+          const newComment = {
+            id: Date.now(),
+            user: loggedInUser?.name || 'Anonymous Officer',
+            text: communityCommentInput.trim(),
+            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+          };
+          return {
+            ...item,
+            comments: [...(item.comments || []), newComment]
+          };
+        }
+        return item;
+      })
+    );
+
+    setCommunityCommentInput('');
+    setToastMessage({ text: '✓ Response/Comment posted to community feed!', type: 'auth' });
+    setTimeout(() => setToastMessage(null), 2500);
+  };
+
   const [theme, setTheme] = useState('light');
   const [view, setView] = useState('authorized_portal');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modalStep, setModalStep] = useState('select_role');
   const [, setSelectedRole] = useState(null);
-  
+
   const [toastMessage, setToastMessage] = useState(null);
   const [sessionTime, setSessionTime] = useState(new Date().toLocaleTimeString());
 
@@ -147,7 +195,7 @@ export default function App() {
 
   const [historyCategoryFilter, setHistoryCategoryFilter] = useState('ALL');
   const [historySearchQuery, setHistorySearchQuery] = useState('');
-  
+
   const [entryLogs, setEntryLogs] = useState(INITIAL_ENTRY_LOGS);
   const [logSearchQuery, setLogSearchQuery] = useState('');
   const [gatesStatus, setGatesStatus] = useState({
@@ -345,9 +393,9 @@ export default function App() {
 
     if (showCrowdHeatmap && crowdZones && crowdZones.length > 0) {
       crowdZones.forEach((zone) => {
-        let color = '#10b981'; 
-        if (zone.level === 'RED') color = '#ef4444'; 
-        if (zone.level === 'YELLOW') color = '#f59e0b'; 
+        let color = '#10b981';
+        if (zone.level === 'RED') color = '#ef4444';
+        if (zone.level === 'YELLOW') color = '#f59e0b';
 
         const radiusMeters = zone.level === 'RED' ? 400 : (zone.level === 'YELLOW' ? 250 : 150);
 
@@ -477,9 +525,9 @@ export default function App() {
     const filteredZones = crowdZones.filter(z => crowdFilter === 'ALL' || z.level === crowdFilter);
 
     filteredZones.forEach((zone) => {
-      let color = '#10b981'; 
-      if (zone.level === 'RED') color = '#ef4444'; 
-      if (zone.level === 'YELLOW') color = '#f59e0b'; 
+      let color = '#10b981';
+      if (zone.level === 'RED') color = '#ef4444';
+      if (zone.level === 'YELLOW') color = '#f59e0b';
 
       const radiusMeters = zone.level === 'RED' ? 450 : (zone.level === 'YELLOW' ? 280 : 150);
 
@@ -756,11 +804,11 @@ export default function App() {
       prev.map((item) =>
         item.id === alertId
           ? {
-              ...item,
-              status: newStatus,
-              resolvedAt: isResolved ? resolveTimeObj : item.resolvedAt,
-              assignedOfficer: loggedInUser?.name || 'Officer Alex Mercer'
-            }
+            ...item,
+            status: newStatus,
+            resolvedAt: isResolved ? resolveTimeObj : item.resolvedAt,
+            assignedOfficer: loggedInUser?.name || 'Officer Alex Mercer'
+          }
           : item
       )
     );
@@ -798,13 +846,13 @@ export default function App() {
         prev.map((h) =>
           h.id === hab.id
             ? {
-                ...h,
-                pop: 0,
-                status: 'EVACUATED',
-                tier: 'Tier 3 (Safely Evacuated)',
-                cvs: 0.12,
-                name: `${h.name.replace(' (Red Hazard Zone)', '')} [EVACUATED TO SAFE ZONE]`
-              }
+              ...h,
+              pop: 0,
+              status: 'EVACUATED',
+              tier: 'Tier 3 (Safely Evacuated)',
+              cvs: 0.12,
+              name: `${h.name.replace(' (Red Hazard Zone)', '')} [EVACUATED TO SAFE ZONE]`
+            }
             : h
         )
       );
@@ -813,12 +861,12 @@ export default function App() {
         prev.map((zone) =>
           zone.level === 'RED'
             ? {
-                ...zone,
-                count: Math.max(8, zone.count - 45),
-                density: Math.max(12, zone.density - 50),
-                level: zone.density - 50 < 40 ? 'GREEN' : 'YELLOW',
-                trend: 'Crowd Evacuated to Safe Sector'
-              }
+              ...zone,
+              count: Math.max(8, zone.count - 45),
+              density: Math.max(12, zone.density - 50),
+              level: zone.density - 50 < 40 ? 'GREEN' : 'YELLOW',
+              trend: 'Crowd Evacuated to Safe Sector'
+            }
             : zone
         )
       );
@@ -936,7 +984,7 @@ export default function App() {
   const toggleListening = () => {
     if (isListening) {
       if (recognitionRef.current) {
-        try { recognitionRef.current.stop(); } catch (e) {}
+        try { recognitionRef.current.stop(); } catch (e) { }
       }
       setIsListening(false);
     } else {
@@ -962,7 +1010,7 @@ export default function App() {
     setIsListening(true);
     const langObj = LANGUAGES.find((l) => l.code === selectedLang);
     const phrase = langObj ? langObj.quickPhrases[0] : 'Emergency help required at my current location!';
-    
+
     setTimeout(() => {
       setEmergencyText((prev) => (prev ? `${prev} ${phrase}` : phrase));
       setIsListening(false);
@@ -1045,10 +1093,10 @@ export default function App() {
 
       // 1. Calculate Hazard Exposure = Average of (Flood, Landslide, Seismic, Terrain)
       const hazardExposure = (s.flood + s.landslide + s.seismic + s.terrain) / 4;
-      
+
       // 2. Structural Risk = Average of (Structural Vulnerability, Infrastructure Vulnerability)
       const structuralRisk = (s.structural + s.infrastructure) / 2;
-      
+
       // 3. Demographic Risk = Demographic Vulnerability Score
       const demographicRisk = s.demographic;
 
@@ -1136,7 +1184,7 @@ export default function App() {
 
   const filteredHistory = resolvedEmergencies.filter((item) => {
     const matchesCategory = historyCategoryFilter === 'ALL' || item.category === historyCategoryFilter;
-    const matchesSearch = 
+    const matchesSearch =
       item.dispatchId.toLowerCase().includes(historySearchQuery.toLowerCase()) ||
       item.text.toLowerCase().includes(historySearchQuery.toLowerCase()) ||
       item.location.address.toLowerCase().includes(historySearchQuery.toLowerCase()) ||
@@ -1175,20 +1223,20 @@ export default function App() {
   const currentInspectorHab = habitations.find((h) => h.id === selectedInspectorHabId) || habitations[0];
 
   return (
-    <div 
+    <div
       className="min-h-screen flex flex-col justify-between transition-colors duration-300 font-sans relative overflow-x-hidden"
-      style={{ 
-        backgroundColor: currentTheme.bgPage, 
-        color: currentTheme.textPrimary 
+      style={{
+        backgroundColor: currentTheme.bgPage,
+        color: currentTheme.textPrimary
       }}
     >
       {/* Header */}
-      <header 
+      <header
         className="w-full px-4 sm:px-6 py-3.5 flex justify-between items-center border-b backdrop-blur-md sticky top-0 z-30 transition-colors"
         style={{ borderColor: currentTheme.border }}
       >
         <div className="flex items-center space-x-3 cursor-pointer" onClick={handleRequestGoHome}>
-          <div 
+          <div
             className="w-10 h-10 rounded-xl flex items-center justify-center font-bold text-lg shadow-sm shrink-0"
             style={{ backgroundColor: currentTheme.btnAuth, color: currentTheme.textPrimary }}
           >
@@ -1208,10 +1256,10 @@ export default function App() {
           <button
             onClick={toggleTheme}
             className="px-3 py-2 rounded-xl text-xs font-bold flex items-center space-x-2 transition-all shadow-sm border hover:opacity-90 active:scale-95"
-            style={{ 
-              backgroundColor: currentTheme.bgCard, 
+            style={{
+              backgroundColor: currentTheme.bgCard,
               borderColor: currentTheme.border,
-              color: currentTheme.textPrimary 
+              color: currentTheme.textPrimary
             }}
           >
             {theme === 'light' ? <Sun className="w-4 h-4 text-amber-600" /> : <Moon className="w-4 h-4 text-amber-200" />}
@@ -1221,8 +1269,8 @@ export default function App() {
           <button
             onClick={handleRequestGoHome}
             className="px-3.5 py-2 rounded-xl text-xs font-bold flex items-center space-x-2 transition-all shadow-sm border hover:opacity-90 active:scale-95"
-            style={{ 
-              backgroundColor: currentTheme.btnAuth, 
+            style={{
+              backgroundColor: currentTheme.btnAuth,
               borderColor: currentTheme.border,
               color: currentTheme.textPrimary
             }}
@@ -1235,7 +1283,7 @@ export default function App() {
 
       {/* Main Content Area */}
       <main className="flex-1 max-w-5xl w-full mx-auto p-3 sm:p-6 flex flex-col justify-center items-center text-center my-auto">
-        
+
         {toastMessage && (
           <div className="fixed top-16 sm:top-20 z-50 px-5 py-2.5 rounded-2xl text-xs font-black shadow-2xl transition-all bg-emerald-600 text-white border border-emerald-400">
             {toastMessage.text}
@@ -1265,15 +1313,15 @@ export default function App() {
 
         {/* VIEW 1: HOME LANDING */}
         {view === 'home' && (
-          <div 
+          <div
             className="border rounded-3xl p-6 sm:p-10 shadow-xl max-w-lg w-full transition-all"
-            style={{ 
-              backgroundColor: currentTheme.bgCard, 
+            style={{
+              backgroundColor: currentTheme.bgCard,
               borderColor: currentTheme.border,
               boxShadow: `0 20px 40px ${currentTheme.cardShadow}`
             }}
           >
-            <div 
+            <div
               className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-5 shadow-inner"
               style={{ backgroundColor: currentTheme.btnAuth }}
             >
@@ -1291,7 +1339,7 @@ export default function App() {
                 setIsModalOpen(true);
               }}
               className="w-full py-3.5 px-6 rounded-2xl font-bold text-sm shadow-md hover:brightness-95 transition-all active:scale-95 flex items-center justify-center space-x-2"
-              style={{ 
+              style={{
                 backgroundColor: currentTheme.btnAuth,
                 color: currentTheme.textPrimary
               }}
@@ -1304,10 +1352,10 @@ export default function App() {
 
         {/* VIEW 2: AUTHORIZED PORTAL */}
         {view === 'authorized_portal' && (
-          <div 
+          <div
             className="border rounded-3xl p-4 sm:p-8 shadow-xl max-w-5xl w-full transition-all text-left"
-            style={{ 
-              backgroundColor: currentTheme.bgCard, 
+            style={{
+              backgroundColor: currentTheme.bgCard,
               borderColor: currentTheme.border,
               boxShadow: `0 20px 40px ${currentTheme.cardShadow}`
             }}
@@ -1356,13 +1404,12 @@ export default function App() {
             <div className="flex overflow-x-auto gap-2 mb-6 p-1.5 rounded-2xl bg-black/5 dark:bg-white/5 border scrollbar-none" style={{ borderColor: currentTheme.border }}>
               <button
                 onClick={() => setActivePortalTab('access_ops')}
-                className={`py-2.5 px-3.5 sm:px-4 rounded-xl text-xs font-bold flex items-center space-x-2 transition-all shrink-0 whitespace-nowrap ${
-                  activePortalTab === 'access_ops' ? 'shadow-md border' : 'opacity-70 hover:opacity-100'
-                }`}
-                style={{ 
+                className={`py-2.5 px-3.5 sm:px-4 rounded-xl text-xs font-bold flex items-center space-x-2 transition-all shrink-0 whitespace-nowrap ${activePortalTab === 'access_ops' ? 'shadow-md border' : 'opacity-70 hover:opacity-100'
+                  }`}
+                style={{
                   backgroundColor: activePortalTab === 'access_ops' ? currentTheme.btnAuth : 'transparent',
                   borderColor: activePortalTab === 'access_ops' ? currentTheme.border : 'transparent',
-                  color: currentTheme.textPrimary 
+                  color: currentTheme.textPrimary
                 }}
               >
                 <ClipboardList className="w-4 h-4 text-amber-700 dark:text-amber-300" />
@@ -1370,16 +1417,29 @@ export default function App() {
               </button>
 
               <button
+                onClick={() => setActivePortalTab('community_feed')}
+                className={`py-2.5 px-3.5 sm:px-4 rounded-xl text-xs font-bold flex items-center space-x-2 transition-all shrink-0 whitespace-nowrap ${activePortalTab === 'community_feed' ? 'shadow-md border' : 'opacity-70 hover:opacity-100'
+                  }`}
+                style={{
+                  backgroundColor: activePortalTab === 'community_feed' ? currentTheme.btnAuth : 'transparent',
+                  borderColor: activePortalTab === 'community_feed' ? currentTheme.border : 'transparent',
+                  color: currentTheme.textPrimary
+                }}
+              >
+                <Users className="w-4 h-4 text-blue-500" />
+                <span>Community Feed & Distances</span>
+              </button>
+
+              <button
                 onClick={() => setActivePortalTab('emergency_alerts')}
-                className={`py-2.5 px-3.5 sm:px-4 rounded-xl text-xs font-black flex items-center space-x-2 transition-all shrink-0 whitespace-nowrap relative ${
-                  activeEmergenciesCount > 0
-                    ? activePortalTab === 'emergency_alerts'
-                      ? 'bg-red-600 text-white shadow-lg border-red-500' 
-                      : 'bg-red-500/10 text-red-600 hover:bg-red-500/20'
-                    : activePortalTab === 'emergency_alerts' 
-                      ? 'shadow-md border' 
-                      : 'opacity-70 hover:opacity-100'
-                }`}
+                className={`py-2.5 px-3.5 sm:px-4 rounded-xl text-xs font-black flex items-center space-x-2 transition-all shrink-0 whitespace-nowrap relative ${activeEmergenciesCount > 0
+                  ? activePortalTab === 'emergency_alerts'
+                    ? 'bg-red-600 text-white shadow-lg border-red-500'
+                    : 'bg-red-500/10 text-red-600 hover:bg-red-500/20'
+                  : activePortalTab === 'emergency_alerts'
+                    ? 'shadow-md border'
+                    : 'opacity-70 hover:opacity-100'
+                  }`}
                 style={{
                   backgroundColor: activeEmergenciesCount === 0 && activePortalTab === 'emergency_alerts' ? currentTheme.btnAuth : undefined,
                   borderColor: activeEmergenciesCount === 0 && activePortalTab === 'emergency_alerts' ? currentTheme.border : undefined,
@@ -1396,13 +1456,12 @@ export default function App() {
 
               <button
                 onClick={() => setActivePortalTab('history')}
-                className={`py-2.5 px-3.5 sm:px-4 rounded-xl text-xs font-bold flex items-center space-x-2 transition-all shrink-0 whitespace-nowrap ${
-                  activePortalTab === 'history' ? 'shadow-md border' : 'opacity-70 hover:opacity-100'
-                }`}
-                style={{ 
+                className={`py-2.5 px-3.5 sm:px-4 rounded-xl text-xs font-bold flex items-center space-x-2 transition-all shrink-0 whitespace-nowrap ${activePortalTab === 'history' ? 'shadow-md border' : 'opacity-70 hover:opacity-100'
+                  }`}
+                style={{
                   backgroundColor: activePortalTab === 'history' ? currentTheme.btnAuth : 'transparent',
                   borderColor: activePortalTab === 'history' ? currentTheme.border : 'transparent',
-                  color: currentTheme.textPrimary 
+                  color: currentTheme.textPrimary
                 }}
               >
                 <History className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
@@ -1411,13 +1470,12 @@ export default function App() {
 
               <button
                 onClick={() => setActivePortalTab('system_analytics')}
-                className={`py-2.5 px-3.5 sm:px-4 rounded-xl text-xs font-bold flex items-center space-x-2 transition-all shrink-0 whitespace-nowrap ${
-                  activePortalTab === 'system_analytics' ? 'shadow-md border' : 'opacity-70 hover:opacity-100'
-                }`}
-                style={{ 
+                className={`py-2.5 px-3.5 sm:px-4 rounded-xl text-xs font-bold flex items-center space-x-2 transition-all shrink-0 whitespace-nowrap ${activePortalTab === 'system_analytics' ? 'shadow-md border' : 'opacity-70 hover:opacity-100'
+                  }`}
+                style={{
                   backgroundColor: activePortalTab === 'system_analytics' ? currentTheme.btnAuth : 'transparent',
                   borderColor: activePortalTab === 'system_analytics' ? currentTheme.border : 'transparent',
-                  color: currentTheme.textPrimary 
+                  color: currentTheme.textPrimary
                 }}
               >
                 <BarChart3 className="w-4 h-4 text-purple-600 dark:text-purple-400" />
@@ -1431,9 +1489,8 @@ export default function App() {
                 <div className="flex overflow-x-auto gap-2 p-1 rounded-xl bg-black/5 dark:bg-white/5 border scrollbar-none" style={{ borderColor: currentTheme.border }}>
                   <button
                     onClick={() => setAccessSubTab('entry_log')}
-                    className={`px-3 py-2 rounded-lg text-xs font-bold flex items-center space-x-1.5 transition-all shrink-0 whitespace-nowrap ${
-                      accessSubTab === 'entry_log' ? 'shadow border' : 'opacity-70 hover:opacity-100'
-                    }`}
+                    className={`px-3 py-2 rounded-lg text-xs font-bold flex items-center space-x-1.5 transition-all shrink-0 whitespace-nowrap ${accessSubTab === 'entry_log' ? 'shadow border' : 'opacity-70 hover:opacity-100'
+                      }`}
                     style={{
                       backgroundColor: accessSubTab === 'entry_log' ? currentTheme.btnAuth : 'transparent',
                       borderColor: accessSubTab === 'entry_log' ? currentTheme.border : 'transparent',
@@ -1446,9 +1503,8 @@ export default function App() {
 
                   <button
                     onClick={() => setAccessSubTab('new_checkin')}
-                    className={`px-3 py-2 rounded-lg text-xs font-bold flex items-center space-x-1.5 transition-all shrink-0 whitespace-nowrap ${
-                      accessSubTab === 'new_checkin' ? 'shadow border' : 'opacity-70 hover:opacity-100'
-                    }`}
+                    className={`px-3 py-2 rounded-lg text-xs font-bold flex items-center space-x-1.5 transition-all shrink-0 whitespace-nowrap ${accessSubTab === 'new_checkin' ? 'shadow border' : 'opacity-70 hover:opacity-100'
+                      }`}
                     style={{
                       backgroundColor: accessSubTab === 'new_checkin' ? currentTheme.btnAuth : 'transparent',
                       borderColor: accessSubTab === 'new_checkin' ? currentTheme.border : 'transparent',
@@ -1461,9 +1517,8 @@ export default function App() {
 
                   <button
                     onClick={() => setAccessSubTab('gate_control')}
-                    className={`px-3 py-2 rounded-lg text-xs font-bold flex items-center space-x-1.5 transition-all shrink-0 whitespace-nowrap ${
-                      accessSubTab === 'gate_control' ? 'shadow border' : 'opacity-70 hover:opacity-100'
-                    }`}
+                    className={`px-3 py-2 rounded-lg text-xs font-bold flex items-center space-x-1.5 transition-all shrink-0 whitespace-nowrap ${accessSubTab === 'gate_control' ? 'shadow border' : 'opacity-70 hover:opacity-100'
+                      }`}
                     style={{
                       backgroundColor: accessSubTab === 'gate_control' ? currentTheme.btnAuth : 'transparent',
                       borderColor: accessSubTab === 'gate_control' ? currentTheme.border : 'transparent',
@@ -1476,9 +1531,8 @@ export default function App() {
 
                   <button
                     onClick={() => setAccessSubTab('pass_generator')}
-                    className={`px-3 py-2 rounded-lg text-xs font-bold flex items-center space-x-1.5 transition-all shrink-0 whitespace-nowrap ${
-                      accessSubTab === 'pass_generator' ? 'shadow border' : 'opacity-70 hover:opacity-100'
-                    }`}
+                    className={`px-3 py-2 rounded-lg text-xs font-bold flex items-center space-x-1.5 transition-all shrink-0 whitespace-nowrap ${accessSubTab === 'pass_generator' ? 'shadow border' : 'opacity-70 hover:opacity-100'
+                      }`}
                     style={{
                       backgroundColor: accessSubTab === 'pass_generator' ? currentTheme.btnAuth : 'transparent',
                       borderColor: accessSubTab === 'pass_generator' ? currentTheme.border : 'transparent',
@@ -1501,10 +1555,10 @@ export default function App() {
                           value={logSearchQuery}
                           onChange={(e) => setLogSearchQuery(e.target.value)}
                           className="w-full pl-10 pr-4 py-2.5 rounded-xl border text-xs font-semibold outline-none"
-                          style={{ 
-                            backgroundColor: currentTheme.inputBg, 
+                          style={{
+                            backgroundColor: currentTheme.inputBg,
                             borderColor: currentTheme.border,
-                            color: currentTheme.textPrimary 
+                            color: currentTheme.textPrimary
                           }}
                         />
                       </div>
@@ -1535,9 +1589,8 @@ export default function App() {
                                 <td className="p-3.5 font-semibold whitespace-nowrap">{log.zone}</td>
                                 <td className="p-3.5 font-mono whitespace-nowrap">{log.timeIn}</td>
                                 <td className="p-3.5 whitespace-nowrap">
-                                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase ${
-                                    log.status === 'ACTIVE' ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300' : 'bg-stone-500/20 text-stone-600 dark:text-stone-300'
-                                  }`}>
+                                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase ${log.status === 'ACTIVE' ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300' : 'bg-stone-500/20 text-stone-600 dark:text-stone-300'
+                                    }`}>
                                     {log.status}
                                   </span>
                                 </td>
@@ -1652,9 +1705,8 @@ export default function App() {
 
                         <button
                           onClick={() => toggleGateStatus('gate01')}
-                          className={`w-full py-2.5 px-3 rounded-xl text-xs font-bold border transition-all ${
-                            gatesStatus.gate01 === 'UNLOCKED' ? 'bg-emerald-500/20 text-emerald-800 dark:text-emerald-200' : 'bg-red-500/20 text-red-800 dark:text-red-200'
-                          }`}
+                          className={`w-full py-2.5 px-3 rounded-xl text-xs font-bold border transition-all ${gatesStatus.gate01 === 'UNLOCKED' ? 'bg-emerald-500/20 text-emerald-800 dark:text-emerald-200' : 'bg-red-500/20 text-red-800 dark:text-red-200'
+                            }`}
                           style={{ borderColor: currentTheme.border }}
                         >
                           Status: {gatesStatus.gate01} (Click to Toggle)
@@ -1672,9 +1724,8 @@ export default function App() {
 
                         <button
                           onClick={() => toggleGateStatus('gate02')}
-                          className={`w-full py-2.5 px-3 rounded-xl text-xs font-bold border transition-all ${
-                            gatesStatus.gate02 === 'UNLOCKED' ? 'bg-emerald-500/20 text-emerald-800 dark:text-emerald-200' : 'bg-red-500/20 text-red-800 dark:text-red-200'
-                          }`}
+                          className={`w-full py-2.5 px-3 rounded-xl text-xs font-bold border transition-all ${gatesStatus.gate02 === 'UNLOCKED' ? 'bg-emerald-500/20 text-emerald-800 dark:text-emerald-200' : 'bg-red-500/20 text-red-800 dark:text-red-200'
+                            }`}
                           style={{ borderColor: currentTheme.border }}
                         >
                           Status: {gatesStatus.gate02} (Click to Toggle)
@@ -1692,9 +1743,8 @@ export default function App() {
 
                         <button
                           onClick={() => toggleGateStatus('gate03')}
-                          className={`w-full py-2.5 px-3 rounded-xl text-xs font-bold border transition-all ${
-                            gatesStatus.gate03 === 'UNLOCKED' ? 'bg-emerald-500/20 text-emerald-800 dark:text-emerald-200' : 'bg-red-500/20 text-red-800 dark:text-red-200'
-                          }`}
+                          className={`w-full py-2.5 px-3 rounded-xl text-xs font-bold border transition-all ${gatesStatus.gate03 === 'UNLOCKED' ? 'bg-emerald-500/20 text-emerald-800 dark:text-emerald-200' : 'bg-red-500/20 text-red-800 dark:text-red-200'
+                            }`}
                           style={{ borderColor: currentTheme.border }}
                         >
                           Status: {gatesStatus.gate03} (Click to Toggle)
@@ -1784,46 +1834,129 @@ export default function App() {
             )}
 
             {/* TAB CONTENT 2: GOOGLE MAPS EMERGENCIES */}
+            {activePortalTab === 'community_feed' && (
+              <div className="space-y-4">
+                <div className="p-4 rounded-2xl border bg-blue-500/10 border-blue-500/30 flex justify-between items-center">
+                  <div>
+                    <h3 className="text-sm font-black text-blue-700 dark:text-blue-300">Live User Complaints & Proximity Feed</h3>
+                    <p className="text-xs" style={{ color: currentTheme.textMuted }}>
+                      View real-time complaints reported by other users, check exact distance from your current location, and coordinate responses.
+                    </p>
+                  </div>
+                  <span className="px-3 py-1 bg-blue-600 text-white text-xs font-black rounded-full">
+                    {emergencyAlerts.length} Total Reports
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {emergencyAlerts.map((alert) => {
+                    // Calculate distance from user's current GPS location
+                    const userLat = currentLocation?.lat || 28.5355;
+                    const userLng = currentLocation?.lng || 77.3910;
+                    const distStr = calculateDistance(userLat, userLng, alert.location.lat, alert.location.lng);
+
+                    return (
+                      <div key={alert.id} className="p-5 rounded-2xl border bg-black/5 dark:bg-white/5 space-y-3 flex flex-col justify-between" style={{ borderColor: currentTheme.border }}>
+                        <div>
+                          <div className="flex justify-between items-start">
+                            <span className="text-xs font-mono font-black text-blue-600 dark:text-blue-400">{alert.dispatchId}</span>
+                            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-amber-500/20 text-amber-700 dark:text-amber-300">
+                              📍 {distStr}
+                            </span>
+                          </div>
+
+                          <p className="text-xs font-bold mt-2" style={{ color: currentTheme.textPrimary }}>
+                            "{alert.text}"
+                          </p>
+
+                          <div className="flex items-center space-x-1.5 text-[11px] mt-2" style={{ color: currentTheme.textMuted }}>
+                            <MapPin className="w-3.5 h-3.5 text-red-500 shrink-0" />
+                            <span className="truncate">{alert.location.address}</span>
+                          </div>
+                        </div>
+
+                        {/* Comments / Interaction Section */}
+                        <div className="space-y-2 pt-3 border-t" style={{ borderColor: currentTheme.border }}>
+                          <p className="text-[10px] font-extrabold uppercase tracking-wider" style={{ color: currentTheme.textMuted }}>
+                            User Interactions & Officer Notes ({alert.comments?.length || 0}):
+                          </p>
+
+                          <div className="space-y-1.5 max-h-32 overflow-y-auto">
+                            {alert.comments && alert.comments.length > 0 ? (
+                              alert.comments.map((c) => (
+                                <div key={c.id} className="p-2 rounded-xl bg-black/5 dark:bg-white/10 text-[11px]">
+                                  <div className="flex justify-between font-bold text-amber-600 dark:text-amber-400">
+                                    <span>{c.user}</span>
+                                    <span className="text-[9px] font-mono text-stone-400">{c.time}</span>
+                                  </div>
+                                  <p style={{ color: currentTheme.textPrimary }} className="mt-0.5">{c.text}</p>
+                                </div>
+                              ))
+                            ) : (
+                              <p className="text-[11px] italic" style={{ color: currentTheme.textMuted }}>No comments or replies yet. Be the first to respond.</p>
+                            )}
+                          </div>
+
+                          {/* Reply Form */}
+                          <form onSubmit={(e) => handlePostComment(e, alert.id)} className="flex gap-2 mt-2">
+                            <input
+                              type="text"
+                              placeholder="Type a reply or status update..."
+                              value={communityCommentInput}
+                              onChange={(e) => setCommunityCommentInput(e.target.value)}
+                              className="flex-1 px-3 py-1.5 rounded-xl border text-xs font-semibold outline-none"
+                              style={{ backgroundColor: currentTheme.inputBg, borderColor: currentTheme.border, color: currentTheme.textPrimary }}
+                            />
+                            <button
+                              type="submit"
+                              className="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-black text-xs shadow"
+                            >
+                              Reply
+                            </button>
+                          </form>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
             {activePortalTab === 'emergency_alerts' && (
               <div className="space-y-6">
-                <div className={`p-4 rounded-2xl border flex justify-between items-center transition-colors ${
-                  activeEmergenciesCount > 0 
-                    ? 'bg-red-500/10 border-red-500/30' 
-                    : 'bg-emerald-500/10 border-emerald-500/30'
-                }`}>
+                <div className={`p-4 rounded-2xl border flex justify-between items-center transition-colors ${activeEmergenciesCount > 0
+                  ? 'bg-red-500/10 border-red-500/30'
+                  : 'bg-emerald-500/10 border-emerald-500/30'
+                  }`}>
                   <div className="flex items-center space-x-3">
-                    <div className={`p-2 rounded-xl text-white ${
-                      activeEmergenciesCount > 0 ? 'bg-red-600 animate-pulse' : 'bg-emerald-600'
-                    }`}>
+                    <div className={`p-2 rounded-xl text-white ${activeEmergenciesCount > 0 ? 'bg-red-600 animate-pulse' : 'bg-emerald-600'
+                      }`}>
                       {activeEmergenciesCount > 0 ? <Map className="w-5 h-5" /> : <ShieldCheck className="w-5 h-5" />}
                     </div>
                     <div>
-                      <h3 className={`text-sm font-black ${
-                        activeEmergenciesCount > 0 ? 'text-red-600 dark:text-red-400' : 'text-emerald-700 dark:text-emerald-300'
-                      }`}>
-                        {activeEmergenciesCount > 0 
+                      <h3 className={`text-sm font-black ${activeEmergenciesCount > 0 ? 'text-red-600 dark:text-red-400' : 'text-emerald-700 dark:text-emerald-300'
+                        }`}>
+                        {activeEmergenciesCount > 0
                           ? 'Active Emergency Dispatches'
                           : 'Emergency Command Center — All Active Issues Resolved'
                         }
                       </h3>
                       <p className="text-xs" style={{ color: currentTheme.textMuted }}>
-                        {activeEmergenciesCount > 0 
+                        {activeEmergenciesCount > 0
                           ? 'Click any emergency dispatch card to open interactive Google Maps with live crowd gathering analytics.'
                           : 'No active emergencies pending. Resolved issues have been automatically moved to the History Archive panel.'
                         }
                       </p>
                     </div>
                   </div>
-                  <span className={`px-3 py-1 text-xs font-black rounded-full uppercase tracking-wider shrink-0 ml-2 ${
-                    activeEmergenciesCount > 0 ? 'bg-red-600 text-white' : 'bg-emerald-600 text-white'
-                  }`}>
+                  <span className={`px-3 py-1 text-xs font-black rounded-full uppercase tracking-wider shrink-0 ml-2 ${activeEmergenciesCount > 0 ? 'bg-red-600 text-white' : 'bg-emerald-600 text-white'
+                    }`}>
                     {activeEmergenciesCount > 0 ? `${activeEmergenciesCount} Active` : 'All Clear ✓'}
                   </span>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {activeEmergencies.map((emg) => (
-                    <div 
+                    <div
                       key={emg.id}
                       onClick={() => setSelectedEmergencyForMap(emg)}
                       className="p-5 rounded-2xl border transition-all cursor-pointer relative hover:shadow-lg group border-red-500/60 bg-red-500/5"
@@ -1884,10 +2017,10 @@ export default function App() {
                       value={historySearchQuery}
                       onChange={(e) => setHistorySearchQuery(e.target.value)}
                       className="w-full pl-10 pr-4 py-2.5 rounded-xl border text-xs font-semibold outline-none"
-                      style={{ 
-                        backgroundColor: currentTheme.inputBg, 
+                      style={{
+                        backgroundColor: currentTheme.inputBg,
                         borderColor: currentTheme.border,
-                        color: currentTheme.textPrimary 
+                        color: currentTheme.textPrimary
                       }}
                     />
                   </div>
@@ -1912,11 +2045,10 @@ export default function App() {
                       <button
                         key={cat.id}
                         onClick={() => setHistoryCategoryFilter(cat.id)}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 flex items-center space-x-1.5 transition-all border ${
-                          isActive 
-                            ? 'bg-emerald-600 text-white border-emerald-500 shadow-md' 
-                            : 'bg-black/5 dark:bg-white/5 opacity-80 hover:opacity-100'
-                        }`}
+                        className={`px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 flex items-center space-x-1.5 transition-all border ${isActive
+                          ? 'bg-emerald-600 text-white border-emerald-500 shadow-md'
+                          : 'bg-black/5 dark:bg-white/5 opacity-80 hover:opacity-100'
+                          }`}
                         style={{
                           borderColor: isActive ? undefined : currentTheme.border,
                           color: isActive ? undefined : currentTheme.textPrimary
@@ -1931,7 +2063,7 @@ export default function App() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {filteredHistory.map((item) => (
-                    <div 
+                    <div
                       key={item.id}
                       onClick={() => setSelectedEmergencyForMap(item)}
                       className="p-5 rounded-2xl border transition-all cursor-pointer relative hover:shadow-lg group bg-emerald-500/5 border-emerald-500/30"
@@ -1998,9 +2130,8 @@ export default function App() {
                       <button
                         key={tab.id}
                         onClick={() => setAnalyticsSubTab(tab.id)}
-                        className={`px-3 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5 transition-all shrink-0 whitespace-nowrap ${
-                          isActive ? 'shadow-md border' : 'opacity-70 hover:opacity-100'
-                        }`}
+                        className={`px-3 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5 transition-all shrink-0 whitespace-nowrap ${isActive ? 'shadow-md border' : 'opacity-70 hover:opacity-100'
+                          }`}
                         style={{
                           backgroundColor: isActive ? currentTheme.btnAuth : 'transparent',
                           borderColor: isActive ? currentTheme.border : 'transparent',
@@ -2117,21 +2248,19 @@ export default function App() {
                     {aiInspectResult && (
                       <div className="space-y-4 animate-fadeIn">
                         {/* Decision Card */}
-                        <div className={`p-5 rounded-2xl border-2 space-y-3 ${
-                          aiInspectResult.priority === 'CRITICAL'
-                            ? 'bg-red-500/10 border-red-500/50'
-                            : (aiInspectResult.priority === 'HIGH' ? 'bg-amber-500/10 border-amber-500/50' : 'bg-emerald-500/10 border-emerald-500/50')
-                        }`}>
+                        <div className={`p-5 rounded-2xl border-2 space-y-3 ${aiInspectResult.priority === 'CRITICAL'
+                          ? 'bg-red-500/10 border-red-500/50'
+                          : (aiInspectResult.priority === 'HIGH' ? 'bg-amber-500/10 border-amber-500/50' : 'bg-emerald-500/10 border-emerald-500/50')
+                          }`}>
                           <div className="flex justify-between items-start flex-wrap gap-2">
                             <div>
                               <span className="text-[10px] font-black uppercase tracking-wider text-purple-700 dark:text-purple-300">
                                 AI CLASSIFICATION DECISION
                               </span>
-                              <h3 className={`text-lg sm:text-xl font-black mt-0.5 ${
-                                aiInspectResult.priority === 'CRITICAL'
-                                  ? 'text-red-600 dark:text-red-400'
-                                  : (aiInspectResult.priority === 'HIGH' ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400')
-                              }`}>
+                              <h3 className={`text-lg sm:text-xl font-black mt-0.5 ${aiInspectResult.priority === 'CRITICAL'
+                                ? 'text-red-600 dark:text-red-400'
+                                : (aiInspectResult.priority === 'HIGH' ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400')
+                                }`}>
                                 {aiInspectResult.classification}
                               </h3>
                             </div>
@@ -2293,9 +2422,8 @@ export default function App() {
                       </div>
 
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs font-mono font-bold">
-                        <div className={`p-3 rounded-xl border flex justify-between items-center ${
-                          isAllocationFeasible ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-700 dark:text-emerald-300' : 'bg-red-500/10 border-red-500/40 text-red-700 dark:text-red-300'
-                        }`}>
+                        <div className={`p-3 rounded-xl border flex justify-between items-center ${isAllocationFeasible ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-700 dark:text-emerald-300' : 'bg-red-500/10 border-red-500/40 text-red-700 dark:text-red-300'
+                          }`}>
                           <span>Evacuation Feasibility</span>
                           <span>{isAllocationFeasible ? '✓ FEASIBLE' : '❌ NO CAPACITY'}</span>
                         </div>
@@ -2454,9 +2582,8 @@ export default function App() {
                             <button
                               key={style}
                               onClick={() => setGisTileStyle(style)}
-                              className={`px-2.5 py-1 rounded-lg text-[10px] sm:text-xs font-bold capitalize transition-all ${
-                                gisTileStyle === style ? 'bg-amber-500 text-stone-900 shadow' : 'hover:opacity-100 opacity-70'
-                              }`}
+                              className={`px-2.5 py-1 rounded-lg text-[10px] sm:text-xs font-bold capitalize transition-all ${gisTileStyle === style ? 'bg-amber-500 text-stone-900 shadow' : 'hover:opacity-100 opacity-70'
+                                }`}
                             >
                               {style}
                             </button>
@@ -2473,9 +2600,8 @@ export default function App() {
                             <button
                               key={f.id}
                               onClick={() => setCrowdFilter(f.id)}
-                              className={`px-2.5 py-1 rounded-lg text-[10px] sm:text-xs font-black transition-all ${
-                                crowdFilter === f.id ? 'bg-red-600 text-white shadow' : 'hover:opacity-100 opacity-70'
-                              }`}
+                              className={`px-2.5 py-1 rounded-lg text-[10px] sm:text-xs font-black transition-all ${crowdFilter === f.id ? 'bg-red-600 text-white shadow' : 'hover:opacity-100 opacity-70'
+                                }`}
                             >
                               {f.label}
                             </button>
@@ -2504,9 +2630,8 @@ export default function App() {
                             return (
                               <div
                                 key={zone.id}
-                                className={`p-4 rounded-2xl border text-xs flex flex-col justify-between space-y-3 transition-all ${
-                                  zone.level === 'RED' ? 'bg-red-500/10 border-red-500/40' : 'bg-black/5 dark:bg-white/5'
-                                }`}
+                                className={`p-4 rounded-2xl border text-xs flex flex-col justify-between space-y-3 transition-all ${zone.level === 'RED' ? 'bg-red-500/10 border-red-500/40' : 'bg-black/5 dark:bg-white/5'
+                                  }`}
                                 style={{ borderColor: zone.level === 'RED' ? undefined : currentTheme.border }}
                               >
                                 <div className="space-y-1.5">
@@ -2525,9 +2650,8 @@ export default function App() {
 
                                   <div className="w-full bg-black/10 dark:bg-white/10 rounded-full h-2 overflow-hidden my-1">
                                     <div
-                                      className={`h-full rounded-full transition-all ${
-                                        zone.level === 'RED' ? 'bg-red-600' : (zone.level === 'YELLOW' ? 'bg-amber-500' : 'bg-emerald-500')
-                                      }`}
+                                      className={`h-full rounded-full transition-all ${zone.level === 'RED' ? 'bg-red-600' : (zone.level === 'YELLOW' ? 'bg-amber-500' : 'bg-emerald-500')
+                                        }`}
                                       style={{ width: `${zone.density}%` }}
                                     ></div>
                                   </div>
@@ -2592,10 +2716,10 @@ export default function App() {
 
         {/* VIEW 3: EMERGENCY DISPATCH FORM */}
         {view === 'emergency_form' && (
-          <div 
+          <div
             className="border rounded-3xl p-5 sm:p-8 shadow-2xl max-w-2xl w-full text-left relative transition-all"
-            style={{ 
-              backgroundColor: currentTheme.bgCard, 
+            style={{
+              backgroundColor: currentTheme.bgCard,
               borderColor: currentTheme.border,
               boxShadow: `0 20px 40px ${currentTheme.cardShadow}`
             }}
@@ -2617,7 +2741,7 @@ export default function App() {
 
               <div className="flex items-center space-x-1 bg-black/5 dark:bg-white/10 p-1.5 rounded-xl border" style={{ borderColor: currentTheme.border }}>
                 <Globe className="w-4 h-4 ml-1" style={{ color: currentTheme.textMuted }} />
-                <select 
+                <select
                   value={selectedLang}
                   onChange={(e) => setSelectedLang(e.target.value)}
                   className="bg-transparent text-xs font-bold outline-none cursor-pointer pr-1"
@@ -2651,11 +2775,10 @@ export default function App() {
                         type="button"
                         key={cat.id}
                         onClick={() => setEmergencyCategoryInput(cat.id)}
-                        className={`p-3 rounded-2xl text-xs font-bold flex flex-col items-center space-y-1.5 border transition-all ${
-                          isSelected 
-                            ? 'bg-red-600 text-white border-red-500 shadow-md scale-105' 
-                            : 'bg-black/5 dark:bg-white/5 opacity-80 hover:opacity-100'
-                        }`}
+                        className={`p-3 rounded-2xl text-xs font-bold flex flex-col items-center space-y-1.5 border transition-all ${isSelected
+                          ? 'bg-red-600 text-white border-red-500 shadow-md scale-105'
+                          : 'bg-black/5 dark:bg-white/5 opacity-80 hover:opacity-100'
+                          }`}
                         style={{ borderColor: isSelected ? undefined : currentTheme.border, color: isSelected ? undefined : currentTheme.textPrimary }}
                       >
                         <CatIcon className="w-5 h-5" />
@@ -2674,11 +2797,10 @@ export default function App() {
                 <button
                   type="button"
                   onClick={toggleListening}
-                  className={`w-20 h-20 rounded-full flex items-center justify-center shadow-2xl transition-all transform active:scale-90 cursor-pointer ${
-                    isListening 
-                      ? 'bg-red-600 text-white ring-8 ring-red-500/30 scale-105' 
-                      : 'bg-red-500 text-white hover:bg-red-600'
-                  }`}
+                  className={`w-20 h-20 rounded-full flex items-center justify-center shadow-2xl transition-all transform active:scale-90 cursor-pointer ${isListening
+                    ? 'bg-red-600 text-white ring-8 ring-red-500/30 scale-105'
+                    : 'bg-red-500 text-white hover:bg-red-600'
+                    }`}
                   title="Click to speak your emergency"
                 >
                   <Mic className={`w-10 h-10 ${isListening ? 'animate-bounce' : ''}`} />
@@ -2710,10 +2832,10 @@ export default function App() {
                       key={idx}
                       onClick={() => setEmergencyText((prev) => (prev ? `${prev} - ${phrase}` : phrase))}
                       className="px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all hover:brightness-90 active:scale-95 cursor-pointer"
-                      style={{ 
-                        backgroundColor: currentTheme.btnAuth, 
+                      style={{
+                        backgroundColor: currentTheme.btnAuth,
                         borderColor: currentTheme.border,
-                        color: currentTheme.textPrimary 
+                        color: currentTheme.textPrimary
                       }}
                     >
                       + {phrase}
@@ -2727,15 +2849,15 @@ export default function App() {
                   <label className="text-xs font-bold uppercase tracking-wider" style={{ color: currentTheme.textMuted }}>
                     Emergency Details
                   </label>
-                  
+
                   <button
                     type="button"
                     onClick={() => setShowVirtualKeyboard(!showVirtualKeyboard)}
                     className="text-xs font-extrabold flex items-center space-x-1.5 px-3 py-1 rounded-lg border hover:brightness-95 transition-all"
-                    style={{ 
-                      backgroundColor: currentTheme.btnAuth, 
+                    style={{
+                      backgroundColor: currentTheme.btnAuth,
                       borderColor: currentTheme.border,
-                      color: currentTheme.textPrimary 
+                      color: currentTheme.textPrimary
                     }}
                   >
                     <Keyboard className="w-3.5 h-3.5" />
@@ -2749,10 +2871,10 @@ export default function App() {
                   onChange={(e) => setEmergencyText(e.target.value)}
                   placeholder="Describe what happened, location, or injured count..."
                   className="w-full p-4 rounded-2xl border text-sm font-medium outline-none focus:ring-2 focus:ring-red-500/50 transition-all"
-                  style={{ 
-                    backgroundColor: 'rgba(0,0,0,0.03)', 
+                  style={{
+                    backgroundColor: 'rgba(0,0,0,0.03)',
                     borderColor: currentTheme.border,
-                    color: currentTheme.textPrimary 
+                    color: currentTheme.textPrimary
                   }}
                   required
                 />
@@ -2761,9 +2883,9 @@ export default function App() {
                   <div className="mt-3 p-3 rounded-2xl border bg-black/10 dark:bg-black/30 space-y-2 animate-fadeIn" style={{ borderColor: currentTheme.border }}>
                     <div className="flex justify-between items-center text-[11px] font-bold px-1" style={{ color: currentTheme.textMuted }}>
                       <span>Virtual {LANGUAGES.find(l => l.code === selectedLang)?.name} Keyboard</span>
-                      <button 
-                        type="button" 
-                        onClick={handleBackspace} 
+                      <button
+                        type="button"
+                        onClick={handleBackspace}
                         className="px-2.5 py-1 bg-red-600 text-white rounded-lg hover:bg-red-700"
                       >
                         ⌫ Delete
@@ -2778,10 +2900,10 @@ export default function App() {
                             key={char}
                             onClick={() => handleKeyPress(char)}
                             className="flex-1 min-w-6 sm:min-w-9 py-2 rounded-lg text-xs sm:text-sm font-bold border shadow-sm transition-all hover:bg-white/30 active:scale-95"
-                            style={{ 
-                              backgroundColor: currentTheme.btnAuth, 
+                            style={{
+                              backgroundColor: currentTheme.btnAuth,
                               borderColor: currentTheme.border,
-                              color: currentTheme.textPrimary 
+                              color: currentTheme.textPrimary
                             }}
                           >
                             {char}
@@ -2789,7 +2911,7 @@ export default function App() {
                         ))}
                       </div>
                     ))}
-                    
+
                     <button
                       type="button"
                       onClick={() => handleKeyPress(' ')}
@@ -2808,7 +2930,7 @@ export default function App() {
                 </label>
 
                 {!attachedPhoto ? (
-                  <div 
+                  <div
                     onClick={() => fileInputRef.current?.click()}
                     className="border-2 border-dashed rounded-2xl p-4 text-center cursor-pointer transition-all hover:bg-black/5 dark:hover:bg-white/5 flex flex-col items-center justify-center space-y-1.5"
                     style={{ borderColor: currentTheme.border }}
@@ -2822,19 +2944,19 @@ export default function App() {
                     <p className="text-[11px]" style={{ color: currentTheme.textMuted }}>
                       JPG, PNG, WEBP (Max 10MB)
                     </p>
-                    <input 
-                      ref={fileInputRef} 
-                      type="file" 
-                      accept="image/*" 
-                      onChange={handlePhotoUpload} 
-                      className="hidden" 
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="image/*"
+                      onChange={handlePhotoUpload}
+                      className="hidden"
                     />
                   </div>
                 ) : (
                   <div className="relative rounded-2xl border p-3 flex items-center space-x-3 bg-black/5 dark:bg-white/5" style={{ borderColor: currentTheme.border }}>
-                    <img 
-                      src={attachedPhoto} 
-                      alt="Incident Upload" 
+                    <img
+                      src={attachedPhoto}
+                      alt="Incident Upload"
                       className="w-16 h-16 object-cover rounded-xl border"
                     />
                     <div className="flex-1 overflow-hidden">
@@ -2880,10 +3002,10 @@ export default function App() {
 
         {/* VIEW 4: EMERGENCY SUCCESS CONFIRMATION SCREEN */}
         {view === 'emergency_success' && (
-          <div 
+          <div
             className="border-2 border-emerald-500/60 rounded-3xl p-5 sm:p-8 shadow-2xl max-w-2xl sm:max-w-3xl w-full text-center relative backdrop-blur-xl space-y-5"
-            style={{ 
-              backgroundColor: currentTheme.bgCard, 
+            style={{
+              backgroundColor: currentTheme.bgCard,
               borderColor: currentTheme.border,
               boxShadow: `0 20px 50px ${currentTheme.cardShadow}`
             }}
@@ -2937,7 +3059,7 @@ export default function App() {
                     </div>
                     <p className="text-[11px] text-stone-600 dark:text-stone-300 mt-1">Multi-Specialty Trauma Care & Ambulance Hub</p>
                   </div>
-                  <button 
+                  <button
                     onClick={() => window.open('tel:102')}
                     className="w-full py-1.5 px-2 bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-[11px] rounded-xl flex items-center justify-center space-x-1 shadow"
                   >
@@ -2955,7 +3077,7 @@ export default function App() {
                     </div>
                     <p className="text-[11px] text-stone-600 dark:text-stone-300 mt-1">Patrol Squad & Rapid Response Command</p>
                   </div>
-                  <button 
+                  <button
                     onClick={() => window.open('tel:112')}
                     className="w-full py-1.5 px-2 bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-[11px] rounded-xl flex items-center justify-center space-x-1 shadow"
                   >
@@ -2973,7 +3095,7 @@ export default function App() {
                     </div>
                     <p className="text-[11px] text-stone-600 dark:text-stone-300 mt-1">Hazmat & Disaster Emergency Response Unit</p>
                   </div>
-                  <button 
+                  <button
                     onClick={() => window.open('tel:101')}
                     className="w-full py-1.5 px-2 bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-[11px] rounded-xl flex items-center justify-center space-x-1 shadow"
                   >
@@ -2998,7 +3120,7 @@ export default function App() {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-              <button 
+              <button
                 onClick={() => window.open('tel:911')}
                 className="w-full py-3.5 px-4 rounded-2xl bg-red-600 text-white font-black text-xs sm:text-sm shadow-xl hover:bg-red-700 transition-all flex items-center justify-center space-x-2 cursor-pointer"
               >
@@ -3007,12 +3129,27 @@ export default function App() {
               </button>
 
               <button
+                onClick={() => setActivePortalTab('community_feed')}
+                className={`py-2.5 px-3.5 sm:px-4 rounded-xl text-xs font-bold flex items-center space-x-2 transition-all shrink-0 whitespace-nowrap ${activePortalTab === 'community_feed' ? 'shadow-md border' : 'opacity-70 hover:opacity-100'
+                  }`}
+                style={{
+                  backgroundColor: activePortalTab === 'community_feed' ? currentTheme.btnAuth : 'transparent',
+                  borderColor: activePortalTab === 'community_feed' ? currentTheme.border : 'transparent',
+                  color: currentTheme.textPrimary
+                }}
+              >
+                <Users className="w-4 h-4 text-blue-500" />
+                <span>Community Feed & Distances</span>
+              </button>
+              
+
+              <button
                 onClick={handleRequestGoHome}
                 className="w-full py-3.5 px-4 rounded-2xl border text-xs font-bold hover:brightness-95 transition-all flex items-center justify-center space-x-2 cursor-pointer"
-                style={{ 
-                  backgroundColor: currentTheme.btnAuth, 
+                style={{
+                  backgroundColor: currentTheme.btnAuth,
                   borderColor: currentTheme.border,
-                  color: currentTheme.textPrimary 
+                  color: currentTheme.textPrimary
                 }}
               >
                 <Home className="w-4 h-4" />
@@ -3027,18 +3164,17 @@ export default function App() {
       {/* GOOGLE MAP EMERGENCY MODAL */}
       {selectedEmergencyForMap && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md">
-          <div 
+          <div
             className="border w-full max-w-5xl rounded-3xl p-4 sm:p-7 shadow-2xl relative overflow-hidden transition-all text-left space-y-4 max-h-[92vh] overflow-y-auto"
-            style={{ 
-              backgroundColor: currentTheme.bgCard, 
-              borderColor: currentTheme.border 
+            style={{
+              backgroundColor: currentTheme.bgCard,
+              borderColor: currentTheme.border
             }}
           >
             <div className="flex justify-between items-start pb-3 border-b" style={{ borderColor: currentTheme.border }}>
               <div className="flex items-center space-x-3">
-                <div className={`p-2.5 rounded-2xl text-white ${
-                  selectedEmergencyForMap.status === 'RESOLVED' ? 'bg-emerald-600' : 'bg-red-600 animate-pulse'
-                }`}>
+                <div className={`p-2.5 rounded-2xl text-white ${selectedEmergencyForMap.status === 'RESOLVED' ? 'bg-emerald-600' : 'bg-red-600 animate-pulse'
+                  }`}>
                   <Map className="w-5 h-5 sm:w-6 sm:h-6" />
                 </div>
                 <div>
@@ -3057,7 +3193,7 @@ export default function App() {
                 </div>
               </div>
 
-              <button 
+              <button
                 onClick={() => setSelectedEmergencyForMap(null)}
                 className="p-1.5 rounded-xl bg-black/10 dark:bg-white/10 hover:bg-red-500/20 text-stone-700 dark:text-stone-200"
               >
@@ -3075,9 +3211,8 @@ export default function App() {
                       <button
                         key={layer}
                         onClick={() => setMapLayerType(layer)}
-                        className={`px-2 py-1 rounded text-[10px] sm:text-[11px] font-black capitalize transition-all ${
-                          mapLayerType === layer ? 'bg-amber-500 text-stone-900 shadow' : 'hover:bg-white/20'
-                        }`}
+                        className={`px-2 py-1 rounded text-[10px] sm:text-[11px] font-black capitalize transition-all ${mapLayerType === layer ? 'bg-amber-500 text-stone-900 shadow' : 'hover:bg-white/20'
+                          }`}
                       >
                         {layer}
                       </button>
@@ -3092,10 +3227,10 @@ export default function App() {
                     <button
                       onClick={() => setShowCrowdHeatmap(!showCrowdHeatmap)}
                       className={
-                        showCrowdHeatmap 
+                        showCrowdHeatmap
                           ? (selectedEmergencyForMap.status === 'RESOLVED'
-                              ? 'px-2.5 py-1 rounded text-[10px] sm:text-xs font-black flex items-center space-x-1 border transition-all bg-emerald-600 text-white border-emerald-400 shadow-md'
-                              : 'px-2.5 py-1 rounded text-[10px] sm:text-xs font-black flex items-center space-x-1 border transition-all bg-red-600 text-white border-red-400 shadow-md animate-pulse')
+                            ? 'px-2.5 py-1 rounded text-[10px] sm:text-xs font-black flex items-center space-x-1 border transition-all bg-emerald-600 text-white border-emerald-400 shadow-md'
+                            : 'px-2.5 py-1 rounded text-[10px] sm:text-xs font-black flex items-center space-x-1 border transition-all bg-red-600 text-white border-red-400 shadow-md animate-pulse')
                           : 'px-2.5 py-1 rounded text-[10px] sm:text-xs font-black flex items-center space-x-1 border transition-all bg-stone-800 text-stone-300 border-stone-600'
                       }
                     >
@@ -3146,8 +3281,8 @@ export default function App() {
                       <span className="truncate">{selectedEmergencyForMap.location.address}</span>
                     </div>
                   </div>
-                  
-                  <button 
+
+                  <button
                     onClick={() => {
                       const mapsUrl = "https://www.google.com/maps?q=" + selectedEmergencyForMap.location.lat + "," + selectedEmergencyForMap.location.lng;
                       window.open(mapsUrl, '_blank');
@@ -3168,11 +3303,10 @@ export default function App() {
                         <Users className="w-3.5 h-3.5" />
                         <span>Live Crowd Analytics</span>
                       </h4>
-                      <span className={`px-2 py-0.5 rounded text-[10px] font-black uppercase ${
-                        selectedEmergencyForMap.status === 'RESOLVED' 
-                          ? 'bg-emerald-600 text-white' 
-                          : 'bg-red-600 text-white animate-pulse'
-                      }`}>
+                      <span className={`px-2 py-0.5 rounded text-[10px] font-black uppercase ${selectedEmergencyForMap.status === 'RESOLVED'
+                        ? 'bg-emerald-600 text-white'
+                        : 'bg-red-600 text-white animate-pulse'
+                        }`}>
                         {selectedEmergencyForMap.crowdData.densityLevel}
                       </span>
                     </div>
@@ -3210,9 +3344,9 @@ export default function App() {
                       <span>Attached Incident Scene Photo (Click to View)</span>
                     </h4>
                     <div className="rounded-2xl border overflow-hidden bg-black/20 border-red-500/30">
-                      <img 
-                        src={selectedEmergencyForMap.photo} 
-                        alt="Incident Scene Evidence" 
+                      <img
+                        src={selectedEmergencyForMap.photo}
+                        alt="Incident Scene Evidence"
                         className="w-full max-h-48 object-cover cursor-pointer hover:opacity-90 transition-opacity"
                         onClick={() => {
                           const w = window.open();
@@ -3263,11 +3397,11 @@ export default function App() {
       {/* LOGIN & ROLE MODAL */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md">
-          <div 
+          <div
             className="border w-full max-w-md rounded-3xl p-6 sm:p-8 shadow-2xl relative overflow-hidden transition-all"
-            style={{ 
-              backgroundColor: currentTheme.bgCard, 
-              borderColor: currentTheme.border 
+            style={{
+              backgroundColor: currentTheme.bgCard,
+              borderColor: currentTheme.border
             }}
             role="dialog"
             aria-modal="true"
@@ -3275,11 +3409,11 @@ export default function App() {
             {modalStep === 'select_role' && (
               <div>
                 <div className="text-center mb-6">
-                  <div 
+                  <div
                     className="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-3 border shadow-sm"
-                    style={{ 
-                      backgroundColor: currentTheme.btnAuth, 
-                      borderColor: currentTheme.border 
+                    style={{
+                      backgroundColor: currentTheme.btnAuth,
+                      borderColor: currentTheme.border
                     }}
                   >
                     <Lock className="w-6 h-6" style={{ color: currentTheme.textPrimary }} />
@@ -3296,8 +3430,8 @@ export default function App() {
                   <button
                     onClick={() => handleSelectRole('authorized')}
                     className="w-full py-3.5 px-4 rounded-2xl border font-bold text-sm shadow-sm transition-all flex items-center justify-between group hover:shadow-md active:scale-95 cursor-pointer"
-                    style={{ 
-                      backgroundColor: currentTheme.btnAuth, 
+                    style={{
+                      backgroundColor: currentTheme.btnAuth,
                       borderColor: currentTheme.border,
                       color: currentTheme.textPrimary
                     }}
@@ -3382,8 +3516,8 @@ export default function App() {
                       onChange={(e) => setBadgeIdInput(e.target.value)}
                       placeholder="e.g. AUTH-8821"
                       className="w-full px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold outline-none transition-all focus:ring-2 focus:ring-amber-500/40"
-                      style={{ 
-                        backgroundColor: currentTheme.inputBg, 
+                      style={{
+                        backgroundColor: currentTheme.inputBg,
                         borderColor: currentTheme.border,
                         color: currentTheme.textPrimary
                       }}
@@ -3401,8 +3535,8 @@ export default function App() {
                         onChange={(e) => setPinInput(e.target.value)}
                         placeholder="••••"
                         className="w-full px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold outline-none transition-all focus:ring-2 focus:ring-amber-500/40 pr-10"
-                        style={{ 
-                          backgroundColor: currentTheme.inputBg, 
+                        style={{
+                          backgroundColor: currentTheme.inputBg,
                           borderColor: currentTheme.border,
                           color: currentTheme.textPrimary
                         }}
@@ -3469,7 +3603,7 @@ export default function App() {
                     type="submit"
                     disabled={isVerifying}
                     className="w-full py-3 px-5 rounded-2xl font-extrabold text-xs sm:text-sm shadow-md transition-all active:scale-95 flex items-center justify-center space-x-2 mt-2 cursor-pointer"
-                    style={{ 
+                    style={{
                       backgroundColor: currentTheme.btnAuth,
                       color: currentTheme.textPrimary,
                       borderColor: currentTheme.border
@@ -3497,11 +3631,11 @@ export default function App() {
       {/* CONFIRM GO HOME MODAL */}
       {showConfirmHomeModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md">
-          <div 
+          <div
             className="border w-full max-w-sm rounded-3xl p-6 shadow-2xl relative text-center transition-all"
-            style={{ 
-              backgroundColor: currentTheme.bgCard, 
-              borderColor: currentTheme.border 
+            style={{
+              backgroundColor: currentTheme.bgCard,
+              borderColor: currentTheme.border
             }}
             role="dialog"
             aria-modal="true"
@@ -3522,10 +3656,10 @@ export default function App() {
               <button
                 onClick={() => setShowConfirmHomeModal(false)}
                 className="flex-1 py-2.5 px-4 rounded-xl border text-xs font-bold transition-all hover:brightness-95 active:scale-95 cursor-pointer"
-                style={{ 
-                  backgroundColor: currentTheme.inputBg, 
+                style={{
+                  backgroundColor: currentTheme.inputBg,
                   borderColor: currentTheme.border,
-                  color: currentTheme.textPrimary 
+                  color: currentTheme.textPrimary
                 }}
               >
                 Cancel
@@ -3545,11 +3679,11 @@ export default function App() {
       {/* CONFIRM SIGN OUT MODAL */}
       {showConfirmSignOutModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md">
-          <div 
+          <div
             className="border w-full max-w-sm rounded-3xl p-6 shadow-2xl relative text-center transition-all"
-            style={{ 
-              backgroundColor: currentTheme.bgCard, 
-              borderColor: currentTheme.border 
+            style={{
+              backgroundColor: currentTheme.bgCard,
+              borderColor: currentTheme.border
             }}
             role="dialog"
             aria-modal="true"
@@ -3570,10 +3704,10 @@ export default function App() {
               <button
                 onClick={() => setShowConfirmSignOutModal(false)}
                 className="flex-1 py-2.5 px-4 rounded-xl border text-xs font-bold transition-all hover:brightness-95 active:scale-95 cursor-pointer"
-                style={{ 
-                  backgroundColor: currentTheme.inputBg, 
+                style={{
+                  backgroundColor: currentTheme.inputBg,
                   borderColor: currentTheme.border,
-                  color: currentTheme.textPrimary 
+                  color: currentTheme.textPrimary
                 }}
               >
                 Cancel
