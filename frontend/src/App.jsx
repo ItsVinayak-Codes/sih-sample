@@ -3140,11 +3140,10 @@ export default function App() {
                   setView('community_feed');
                   setActivePortalTab('community_feed');
                 }}
-                className={`py-2.5 px-3.5 sm:px-4 rounded-xl text-xs font-bold flex items-center space-x-2 transition-all shrink-0 whitespace-nowrap ${activePortalTab === 'community_feed' ? 'shadow-md border' : 'opacity-70 hover:opacity-100'
-                  }`}
+                className="w-full py-3.5 px-4 rounded-2xl border text-xs font-bold hover:brightness-95 transition-all flex items-center justify-center space-x-2 cursor-pointer"
                 style={{
-                  backgroundColor: activePortalTab === 'community_feed' ? currentTheme.btnAuth : 'transparent',
-                  borderColor: activePortalTab === 'community_feed' ? currentTheme.border : 'transparent',
+                  backgroundColor: currentTheme.btnAuth,
+                  borderColor: currentTheme.border,
                   color: currentTheme.textPrimary
                 }}
               >
