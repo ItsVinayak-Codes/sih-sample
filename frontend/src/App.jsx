@@ -133,12 +133,12 @@ function deg2rad(deg) {
 
 export default function App() {
   // Add inside App component state declarations:
-  const [communityCommentInput, setCommunityCommentInput] = useState('');
-  const [activeComplaintForChat, setActiveComplaintForChat] = useState(null);
+  const [communityCommentInputs, setCommunityCommentInputs] = useState({});
 
   const handlePostComment = (e, alertId) => {
     e.preventDefault();
-    if (!communityCommentInput.trim()) return;
+    const commentText = communityCommentInputs[alertId] || '';
+    if (!commentText.trim()) return;
 
     setEmergencyAlerts(prev =>
       prev.map(item => {
@@ -146,7 +146,7 @@ export default function App() {
           const newComment = {
             id: Date.now(),
             user: loggedInUser?.name || 'Anonymous Officer',
-            text: communityCommentInput.trim(),
+            text: commentText.trim(),
             time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
           };
           return {
@@ -158,7 +158,7 @@ export default function App() {
       })
     );
 
-    setCommunityCommentInput('');
+    setCommunityCommentInputs((prev) => ({ ...prev, [alertId]: '' }));
     setToastMessage({ text: '✓ Response/Comment posted to community feed!', type: 'auth' });
     setTimeout(() => setToastMessage(null), 2500);
   };
@@ -1419,20 +1419,6 @@ export default function App() {
               </button>
 
               <button
-                onClick={() => setActivePortalTab('community_feed')}
-                className={`py-2.5 px-3.5 sm:px-4 rounded-xl text-xs font-bold flex items-center space-x-2 transition-all shrink-0 whitespace-nowrap ${activePortalTab === 'community_feed' ? 'shadow-md border' : 'opacity-70 hover:opacity-100'
-                  }`}
-                style={{
-                  backgroundColor: activePortalTab === 'community_feed' ? currentTheme.btnAuth : 'transparent',
-                  borderColor: activePortalTab === 'community_feed' ? currentTheme.border : 'transparent',
-                  color: currentTheme.textPrimary
-                }}
-              >
-                <Users className="w-4 h-4 text-blue-500" />
-                <span>Community Feed & Distances</span>
-              </button>
-
-              <button
                 onClick={() => setActivePortalTab('emergency_alerts')}
                 className={`py-2.5 px-3.5 sm:px-4 rounded-xl text-xs font-black flex items-center space-x-2 transition-all shrink-0 whitespace-nowrap relative ${activeEmergenciesCount > 0
                   ? activePortalTab === 'emergency_alerts'
@@ -1920,8 +1906,11 @@ export default function App() {
                             <input
                               type="text"
                               placeholder="Type a reply or status update..."
-                              value={communityCommentInput}
-                              onChange={(e) => setCommunityCommentInput(e.target.value)}
+                              value={communityCommentInputs[alert.id] || ''}
+                              onChange={(e) => setCommunityCommentInputs((prev) => ({
+                                ...prev,
+                                [alert.id]: e.target.value
+                              }))}
                               className="flex-1 px-3 py-1.5 rounded-xl border text-xs font-semibold outline-none"
                               style={{ backgroundColor: currentTheme.inputBg, borderColor: currentTheme.border, color: currentTheme.textPrimary }}
                             />
