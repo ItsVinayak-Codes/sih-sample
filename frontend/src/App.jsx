@@ -1350,8 +1350,8 @@ export default function App() {
           </div>
         )}
 
-        {/* VIEW 2: AUTHORIZED PORTAL */}
-        {view === 'authorized_portal' && (
+        {/* VIEW 2: AUTHORIZED PORTAL / COMMUNITY FEED */}
+        {(view === 'authorized_portal' || view === 'community_feed') && (
           <div
             className="border rounded-3xl p-4 sm:p-8 shadow-xl max-w-5xl w-full transition-all text-left"
             style={{
@@ -1360,6 +1360,7 @@ export default function App() {
               boxShadow: `0 20px 40px ${currentTheme.cardShadow}`
             }}
           >
+            {view === 'authorized_portal' && <>
             {/* Header info */}
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center pb-5 mb-5 border-b gap-3" style={{ borderColor: currentTheme.border }}>
               <div className="flex items-center space-x-3.5">
@@ -1399,9 +1400,10 @@ export default function App() {
                 </button>
               </div>
             </div>
+            </>}
 
             {/* Navigation Tabs */}
-            <div className="flex overflow-x-auto gap-2 mb-6 p-1.5 rounded-2xl bg-black/5 dark:bg-white/5 border scrollbar-none" style={{ borderColor: currentTheme.border }}>
+            {view === 'authorized_portal' && <div className="flex overflow-x-auto gap-2 mb-6 p-1.5 rounded-2xl bg-black/5 dark:bg-white/5 border scrollbar-none" style={{ borderColor: currentTheme.border }}>
               <button
                 onClick={() => setActivePortalTab('access_ops')}
                 className={`py-2.5 px-3.5 sm:px-4 rounded-xl text-xs font-bold flex items-center space-x-2 transition-all shrink-0 whitespace-nowrap ${activePortalTab === 'access_ops' ? 'shadow-md border' : 'opacity-70 hover:opacity-100'
@@ -1481,7 +1483,23 @@ export default function App() {
                 <BarChart3 className="w-4 h-4 text-purple-600 dark:text-purple-400" />
                 <span>System Analytics</span>
               </button>
-            </div>
+            </div>}
+
+            {view === 'community_feed' && (
+              <div className="mb-6 flex items-center justify-between gap-3 border-b pb-5" style={{ borderColor: currentTheme.border }}>
+                <div>
+                  <h2 className="text-xl sm:text-2xl font-black" style={{ color: currentTheme.textPrimary }}>Community Feed & Distances</h2>
+                  <p className="text-xs mt-1" style={{ color: currentTheme.textMuted }}>Existing emergency complaints near your current location.</p>
+                </div>
+                <button
+                  onClick={() => setView('emergency_success')}
+                  className="px-3 py-2 rounded-xl border text-xs font-bold whitespace-nowrap"
+                  style={{ borderColor: currentTheme.border, color: currentTheme.textPrimary }}
+                >
+                  Back
+                </button>
+              </div>
+            )}
 
             {/* TAB CONTENT 1: ACCESS & GATE OPERATIONS */}
             {activePortalTab === 'access_ops' && (
@@ -3130,7 +3148,7 @@ export default function App() {
 
               <button
                 onClick={() => {
-                  setView('authorized_portal');
+                  setView('community_feed');
                   setActivePortalTab('community_feed');
                 }}
                 className={`py-2.5 px-3.5 sm:px-4 rounded-xl text-xs font-bold flex items-center space-x-2 transition-all shrink-0 whitespace-nowrap ${activePortalTab === 'community_feed' ? 'shadow-md border' : 'opacity-70 hover:opacity-100'
