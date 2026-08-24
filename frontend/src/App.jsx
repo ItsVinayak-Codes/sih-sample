@@ -3129,7 +3129,10 @@ export default function App() {
               </button>
 
               <button
-                onClick={() => setActivePortalTab('community_feed')}
+                onClick={() => {
+                  setView('authorized_portal');
+                  setActivePortalTab('community_feed');
+                }}
                 className={`py-2.5 px-3.5 sm:px-4 rounded-xl text-xs font-bold flex items-center space-x-2 transition-all shrink-0 whitespace-nowrap ${activePortalTab === 'community_feed' ? 'shadow-md border' : 'opacity-70 hover:opacity-100'
                   }`}
                 style={{
